@@ -1190,7 +1190,7 @@ window.SUPABASE_CONFIG = {
         ev.preventDefault();
         const alertBox = document.getElementById("apply-alert");
         const appObj = {
-            id: "app_" + Date.now(),
+            id: generateUuid(),
             name: (document.getElementById("app-name")?.value || "").trim(),
             email: (document.getElementById("app-email")?.value || "").trim(),
             phone: (document.getElementById("app-phone")?.value || "").trim(),
@@ -1207,7 +1207,7 @@ window.SUPABASE_CONFIG = {
         apps.push(appObj);
         writeJson(A_KEY, apps);
 
-        await window.sbUpsert("applicants", {
+        const saved = await window.sbUpsert("applicants", {
             id: appObj.id,
             name: appObj.name,
             email: appObj.email,
@@ -1218,13 +1218,18 @@ window.SUPABASE_CONFIG = {
             course: appObj.course,
             ref_code: appObj.refCode,
             date: appObj.date,
-            timestamp: appObj.timestamp
+            ts: appObj.timestamp
         });
 
         document.getElementById("apply-form").reset();
         if (alertBox) {
-            alertBox.className = "alert alert-success";
-            alertBox.textContent = "تم إرسال طلب التقديم بنجاح!";
+            if (saved) {
+                alertBox.className = "alert alert-success";
+                alertBox.textContent = "تم إرسال طلب التقديم وحفظه بنجاح!";
+            } else {
+                alertBox.className = "alert alert-error";
+                alertBox.textContent = "تم الحفظ محلياً، لكن تعذر الإرسال لـ Supabase — راجع إعدادات جدول applicants أو Console.";
+            }
             alertBox.style.display = "block";
         }
         window.loadAdminData();
@@ -1251,6 +1256,7 @@ window.SUPABASE_CONFIG = {
             id: item.id,
             name: item.name,
             code: item.code,
+            nid: item.nid,
             password: item.password
         });
 
@@ -1296,6 +1302,7 @@ window.SUPABASE_CONFIG = {
             id: list[idx].id,
             name: list[idx].name,
             code: list[idx].code,
+            nid: newPass,
             password: newPass
         });
 
@@ -1695,7 +1702,7 @@ window.SUPABASE_CONFIG = {
                 window.sbSelect("custom_showcase_slides", "order=timestamp.asc"),
                 window.sbSelect("course_schedules", "order=timestamp.asc"),
                 window.sbSelect("marketers"),
-                window.sbSelect("applicants", "order=timestamp.asc"),
+                window.sbSelect("applicants", "order=ts.asc"),
                 window.sbSelect("income_entries", "order=timestamp.asc"),
                 window.sbSelect("monthly_archives", "order=timestamp.desc"),
                 window.sbSelect("support_messages", "order=timestamp.asc")
@@ -1737,7 +1744,8 @@ window.SUPABASE_CONFIG = {
             if (Array.isArray(applicants)) {
                 const mappedApps = applicants.map(a => ({
                     ...a,
-                    refCode: a.ref_code || a.refCode || ""
+                    refCode: a.ref_code || a.refCode || "",
+                    timestamp: a.ts || a.timestamp || 0
                 }));
                 writeJson(A_KEY, mappedApps);
             }
