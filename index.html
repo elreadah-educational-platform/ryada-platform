@@ -1102,8 +1102,7 @@ window.SUPABASE_CONFIG = {
             applyLogo();
             const saved = await window.sbUpsert("platform_settings", {
                 key: "platform_logo",
-                value_json: payload,
-                updated_at: new Date().toISOString()
+                value: payload
             });
             alert(saved ? "تم حفظ لوجو المنصة ومزامنته!" : "تم الحفظ محلياً، تعذرت المزامنة مع Supabase.");
         };
@@ -1136,8 +1135,7 @@ window.SUPABASE_CONFIG = {
         applyMeetStatusUI(url);
         const saved = await window.sbUpsert("platform_settings", {
             key: "today_meet_url",
-            value_json: { url },
-            updated_at: new Date().toISOString()
+            value: { url }
         });
         alert(saved ? "تم حفظ رابط جوجل ميت ومزامنته لكل المستخدمين." : "تم الحفظ محلياً، تعذرت المزامنة مع Supabase.");
     };
@@ -1148,8 +1146,7 @@ window.SUPABASE_CONFIG = {
         applyMeetStatusUI("");
         await window.sbUpsert("platform_settings", {
             key: "today_meet_url",
-            value_json: { url: "" },
-            updated_at: new Date().toISOString()
+            value: { url: "" }
         });
         alert("تم حذف الرابط.");
     };
@@ -1258,8 +1255,7 @@ window.SUPABASE_CONFIG = {
         renderVideoLinksUI(list);
         await window.sbUpsert("platform_settings", {
             key: "video_links",
-            value_json: { items: list },
-            updated_at: new Date().toISOString()
+            value: { items: list }
         });
     };
 
@@ -1269,8 +1265,7 @@ window.SUPABASE_CONFIG = {
         renderVideoLinksUI(list);
         await window.sbUpsert("platform_settings", {
             key: "video_links",
-            value_json: { items: list },
-            updated_at: new Date().toISOString()
+            value: { items: list }
         });
     };
 
@@ -1330,8 +1325,7 @@ window.SUPABASE_CONFIG = {
             writeJson(H_APP_KEY, hidden);
             await window.sbUpsert("platform_settings", {
                 key: "hidden_admin_applicants",
-                value_json: { ids: hidden },
-                updated_at: new Date().toISOString()
+                value: { ids: hidden }
             });
         }
         window.loadAdminData();
@@ -1341,8 +1335,7 @@ window.SUPABASE_CONFIG = {
         writeJson(H_APP_KEY, []);
         await window.sbUpsert("platform_settings", {
             key: "hidden_admin_applicants",
-            value_json: { ids: [] },
-            updated_at: new Date().toISOString()
+            value: { ids: [] }
         });
         window.loadAdminData();
     };
@@ -1825,24 +1818,28 @@ window.SUPABASE_CONFIG = {
 
             if (Array.isArray(settings)) {
                 const logoRow = settings.find(x => x.key === "platform_logo");
-                if (logoRow && logoRow.value_json && logoRow.value_json.img) {
-                    writeJson(L_KEY, logoRow.value_json);
+                const logoVal = logoRow?.value || logoRow?.value_json;
+                if (logoVal && logoVal.img) {
+                    writeJson(L_KEY, logoVal);
                     applyLogo();
                 }
                 const meetRow = settings.find(x => x.key === "today_meet_url");
-                if (meetRow && meetRow.value_json) {
-                    const u = meetRow.value_json.url || "";
+                const meetVal = meetRow?.value || meetRow?.value_json;
+                if (meetVal) {
+                    const u = meetVal.url || "";
                     localStorage.setItem(M_URL_KEY, u);
                     applyMeetStatusUI(u);
                 }
                 const videosRow = settings.find(x => x.key === "video_links");
-                if (videosRow && videosRow.value_json && Array.isArray(videosRow.value_json.items)) {
-                    writeJson(V_KEY, videosRow.value_json.items);
-                    renderVideoLinksUI(videosRow.value_json.items);
+                const videosVal = videosRow?.value || videosRow?.value_json;
+                if (videosVal && Array.isArray(videosVal.items)) {
+                    writeJson(V_KEY, videosVal.items);
+                    renderVideoLinksUI(videosVal.items);
                 }
                 const hiddenRow = settings.find(x => x.key === "hidden_admin_applicants");
-                if (hiddenRow && hiddenRow.value_json && Array.isArray(hiddenRow.value_json.ids)) {
-                    writeJson(H_APP_KEY, hiddenRow.value_json.ids);
+                const hiddenVal = hiddenRow?.value || hiddenRow?.value_json;
+                if (hiddenVal && Array.isArray(hiddenVal.ids)) {
+                    writeJson(H_APP_KEY, hiddenVal.ids);
                 }
             }
 
